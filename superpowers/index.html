@@ -28,11 +28,79 @@
       font-weight: 600;
       text-align: center;
     }
+    .input-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .input-row input {
+      flex: 1; padding: 10px 12px; font-size: 14px;
+      border: 1px solid #e5e6eb; border-radius: 8px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .input-row input:focus { border-color: #3370ff; }
+    .input-row button {
+      padding: 10px 18px; font-size: 14px; font-weight: 500;
+      background: #3370ff; color: #fff; border: none; border-radius: 8px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .input-row button:hover { background: #1554f0; }
+    .todo-list { list-style: none; margin: 0; padding: 0; }
+    .todo-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 8px;
+      border: 1px solid #f0f0f0;
+      margin-bottom: 8px;
+    }
+    .todo-item .text { flex: 1; font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>待办清单</h1>
+    <form class="input-row" id="add-form">
+      <input type="text" id="new-todo" placeholder="添加一个新任务..." autocomplete="off">
+      <button type="submit">添加</button>
+    </form>
+    <ul class="todo-list" id="todo-list"></ul>
   </div>
+  <script>
+    let todos = [];
+
+    function addTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      todos.push({
+        id: crypto.randomUUID(),
+        text: trimmed,
+        done: false,
+        createdAt: Date.now()
+      });
+      render();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function render() {
+      const list = document.getElementById('todo-list');
+      list.innerHTML = '';
+      todos.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = 'todo-item';
+        li.dataset.id = todo.id;
+        li.innerHTML = `<span class="text">${escapeHtml(todo.text)}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('new-todo');
+      addTodo(input.value);
+      input.value = '';
+    });
+
+    render();
+  </script>
 </body>
 </html>
