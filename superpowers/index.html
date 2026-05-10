@@ -49,6 +49,8 @@
       margin-bottom: 8px;
     }
     .todo-item .text { flex: 1; font-size: 14px; }
+    .todo-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .todo-item.done .text { text-decoration: line-through; opacity: 0.5; }
   </style>
 </head>
 <body>
@@ -96,6 +98,14 @@
       render();
     }
 
+    function toggleTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      if (!todo) return;
+      todo.done = !todo.done;
+      save();
+      render();
+    }
+
     function escapeHtml(s) {
       return s.replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -107,9 +117,12 @@
       list.innerHTML = '';
       todos.forEach(todo => {
         const li = document.createElement('li');
-        li.className = 'todo-item';
+        li.className = 'todo-item' + (todo.done ? ' done' : '');
         li.dataset.id = todo.id;
-        li.innerHTML = `<span class="text">${escapeHtml(todo.text)}</span>`;
+        li.innerHTML = `
+          <input type="checkbox" data-action="toggle" ${todo.done ? 'checked' : ''}>
+          <span class="text">${escapeHtml(todo.text)}</span>
+        `;
         list.appendChild(li);
       });
     }
@@ -119,6 +132,14 @@
       const input = document.getElementById('new-todo');
       addTodo(input.value);
       input.value = '';
+    });
+
+    document.getElementById('todo-list').addEventListener('click', e => {
+      const li = e.target.closest('.todo-item');
+      if (!li) return;
+      const id = li.dataset.id;
+      const action = e.target.dataset.action;
+      if (action === 'toggle') toggleTodo(id);
     });
 
     render();
