@@ -41,6 +41,14 @@
       cursor: pointer; transition: background 0.15s;
     }
     .input-row button:hover { background: #1554f0; }
+    .filters { display: flex; gap: 4px; margin-bottom: 16px; }
+    .filters button {
+      flex: 1; padding: 8px; font-size: 13px; background: transparent;
+      border: 1px solid #e5e6eb; border-radius: 6px; cursor: pointer;
+      color: #4e5969; transition: all 0.15s;
+    }
+    .filters button:hover { background: #f7f8fa; }
+    .filters button.active { background: #3370ff; color: #fff; border-color: #3370ff; }
     .todo-list { list-style: none; margin: 0; padding: 0; }
     .todo-item {
       display: flex; align-items: center; gap: 12px;
@@ -71,11 +79,17 @@
       <input type="text" id="new-todo" placeholder="添加一个新任务..." autocomplete="off">
       <button type="submit">添加</button>
     </form>
+    <div class="filters" id="filters">
+      <button data-filter="all" class="active">全部</button>
+      <button data-filter="active">进行中</button>
+      <button data-filter="done">已完成</button>
+    </div>
     <ul class="todo-list" id="todo-list"></ul>
   </div>
   <script>
     const STORAGE_KEY = 'todos.v1';
     let todos = load();
+    let filter = 'all';
 
     function load() {
       try {
@@ -136,6 +150,17 @@
       render();
     }
 
+    function setFilter(f) {
+      filter = f;
+      render();
+    }
+
+    function getVisible() {
+      if (filter === 'active') return todos.filter(t => !t.done);
+      if (filter === 'done') return todos.filter(t => t.done);
+      return todos;
+    }
+
     function startEdit(li, todo) {
       const span = li.querySelector('.text');
       const input = document.createElement('input');
@@ -172,8 +197,10 @@
 
     function render() {
       const list = document.getElementById('todo-list');
+      const visible = getVisible();
+
       list.innerHTML = '';
-      todos.forEach(todo => {
+      visible.forEach(todo => {
         const li = document.createElement('li');
         li.className = 'todo-item' + (todo.done ? ' done' : '');
         li.dataset.id = todo.id;
@@ -187,6 +214,10 @@
         `;
         list.appendChild(li);
       });
+
+      document.querySelectorAll('#filters button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
     }
 
     document.getElementById('add-form').addEventListener('submit', e => {
@@ -194,6 +225,12 @@
       const input = document.getElementById('new-todo');
       addTodo(input.value);
       input.value = '';
+    });
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      setFilter(btn.dataset.filter);
     });
 
     document.getElementById('todo-list').addEventListener('click', e => {
