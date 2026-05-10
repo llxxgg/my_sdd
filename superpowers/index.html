@@ -61,7 +61,27 @@
     <ul class="todo-list" id="todo-list"></ul>
   </div>
   <script>
-    let todos = [];
+    const STORAGE_KEY = 'todos.v1';
+    let todos = load();
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      } catch {
+        // localStorage 不可用（隐私模式 / 配额满），仅在内存中保留
+      }
+    }
 
     function addTodo(text) {
       const trimmed = text.trim();
@@ -72,6 +92,7 @@
         done: false,
         createdAt: Date.now()
       });
+      save();
       render();
     }
 
