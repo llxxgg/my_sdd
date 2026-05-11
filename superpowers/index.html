@@ -49,6 +49,17 @@
     }
     .filters button:hover { background: #f7f8fa; }
     .filters button.active { background: #3370ff; color: #fff; border-color: #3370ff; }
+    .status-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f0;
+      font-size: 13px; color: #4e5969;
+    }
+    .status-bar .clear-btn {
+      background: transparent; border: none; color: #4e5969;
+      cursor: pointer; padding: 4px 8px; border-radius: 4px;
+    }
+    .status-bar .clear-btn:hover:not(:disabled) { background: #f7f8fa; color: #1f2329; }
+    .status-bar .clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .todo-list { list-style: none; margin: 0; padding: 0; }
     .todo-item {
       display: flex; align-items: center; gap: 12px;
@@ -85,6 +96,10 @@
       <button data-filter="done">已完成</button>
     </div>
     <ul class="todo-list" id="todo-list"></ul>
+    <div class="status-bar">
+      <span id="active-count">剩余 0 项</span>
+      <button class="clear-btn" id="clear-done">清空已完成</button>
+    </div>
   </div>
   <script>
     const STORAGE_KEY = 'todos.v1';
@@ -146,6 +161,12 @@
       const todo = todos.find(t => t.id === id);
       if (!todo) return;
       todo.text = trimmed;
+      save();
+      render();
+    }
+
+    function clearDone() {
+      todos = todos.filter(t => !t.done);
       save();
       render();
     }
@@ -215,6 +236,12 @@
         list.appendChild(li);
       });
 
+      const activeCount = todos.filter(t => !t.done).length;
+      document.getElementById('active-count').textContent = `剩余 ${activeCount} 项`;
+
+      const hasDone = todos.some(t => t.done);
+      document.getElementById('clear-done').disabled = !hasDone;
+
       document.querySelectorAll('#filters button').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.filter === filter);
       });
@@ -244,6 +271,8 @@
       else if (action === 'delete') deleteTodo(id);
       else if (action === 'edit') startEdit(li, todo);
     });
+
+    document.getElementById('clear-done').addEventListener('click', clearDone);
 
     render();
   </script>
