@@ -60,12 +60,21 @@
     }
     .status-bar .clear-btn:hover:not(:disabled) { background: #f7f8fa; color: #1f2329; }
     .status-bar .clear-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .empty {
+      text-align: center; padding: 32px 16px;
+      color: #86909c; font-size: 14px;
+    }
     .todo-list { list-style: none; margin: 0; padding: 0; }
     .todo-item {
       display: flex; align-items: center; gap: 12px;
       padding: 12px; border-radius: 8px;
       border: 1px solid #f0f0f0;
       margin-bottom: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .todo-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .todo-item .text { flex: 1; font-size: 14px; }
     .todo-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
@@ -96,6 +105,7 @@
       <button data-filter="done">已完成</button>
     </div>
     <ul class="todo-list" id="todo-list"></ul>
+    <div class="empty" id="empty-state" hidden></div>
     <div class="status-bar">
       <span id="active-count">剩余 0 项</span>
       <button class="clear-btn" id="clear-done">清空已完成</button>
@@ -218,6 +228,7 @@
 
     function render() {
       const list = document.getElementById('todo-list');
+      const empty = document.getElementById('empty-state');
       const visible = getVisible();
 
       list.innerHTML = '';
@@ -235,6 +246,15 @@
         `;
         list.appendChild(li);
       });
+
+      if (visible.length === 0) {
+        empty.hidden = false;
+        empty.textContent = todos.length === 0
+          ? '暂无任务，去添加一个吧'
+          : '这里没有内容';
+      } else {
+        empty.hidden = true;
+      }
 
       const activeCount = todos.filter(t => !t.done).length;
       document.getElementById('active-count').textContent = `剩余 ${activeCount} 项`;
